@@ -57,7 +57,19 @@
       lookAndFeel = "org.kde.breezedark.desktop";
     };
     configFile = {
+      "kdeglobals"."KDE Action Restrictions"."action/lock_screen" = false;
       "kwinrc"."Xwayland"."Scale" = 2;
+    };
+    kscreenlocker = {
+      autoLock = false;
+      lockOnResume = false;
+      lockOnStartup = false;
+      passwordRequired = false;
+    };
+    powerdevil.AC = {
+      autoSuspend.action = "nothing";
+      dimDisplay.enable = false;
+      turnOffDisplay.idleTimeout = "never";
     };
     session.sessionRestore.restoreOpenApplicationsOnLogin = "startWithEmptySession";
   };
