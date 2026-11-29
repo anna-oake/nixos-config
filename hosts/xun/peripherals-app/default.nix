@@ -3,6 +3,11 @@
   pkg-config,
   wrapGAppsHook4,
   gtk4,
+  gst_all_1,
+  lib,
+  libcamera,
+  libpulseaudio,
+  libssc,
   pipewire,
   sox,
 }:
@@ -18,14 +23,32 @@ stdenv.mkDerivation {
     wrapGAppsHook4
     sox
   ];
-  buildInputs = [ gtk4 ];
+  buildInputs = [
+    gtk4
+    gst_all_1.gstreamer
+    gst_all_1.gst-plugins-base
+    libcamera
+    libpulseaudio
+    libssc
+  ];
+
+  preFixup = ''
+    gappsWrapperArgs+=(--prefix GST_PLUGIN_SYSTEM_PATH_1_0 : ${
+      lib.makeSearchPath "lib/gstreamer-1.0" [
+        gst_all_1.gstreamer
+        gst_all_1.gst-plugins-base
+        libcamera
+      ]
+    })
+  '';
 
   buildPhase = ''
     runHook preBuild
     "$CC" -std=c11 -Wall -Wextra \
       -DPIPEWIRE_BIN='"${pipewire}/bin"' \
       -DTONE_DIR='"'$out/share/xun-peripherals'"' \
-      "$src" -o xun-peripherals $(pkg-config --cflags --libs gtk4)
+      "$src" -o xun-peripherals \
+      $(pkg-config --cflags --libs gtk4 libssc libpulse-mainloop-glib gstreamer-app-1.0 gstreamer-video-1.0)
     runHook postBuild
   '';
 

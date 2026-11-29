@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [
     inputs.self.nixosModules.default
@@ -8,6 +8,12 @@
   ];
 
   profiles.server.enable = true;
+
+  boot.splash = {
+    enable = true;
+    themePackage = pkgs.plymouth-feet-theme;
+    theme = "feet";
+  };
 
   infra.deploy.fqdn = [ "iot-xun.lan.al" ];
 

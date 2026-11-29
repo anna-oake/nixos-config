@@ -16,6 +16,7 @@
         wifi = {
           hidden = true;
           mode = "infrastructure";
+          powersave = 2; # NM_SETTING_WIRELESS_POWERSAVE_DISABLE
           ssid = "$IOT_5_SSID";
         };
         wifi-security = {
