@@ -30,10 +30,12 @@
     })
   ];
 
-  environment.systemPackages = with pkgs; [
-    couchplay
-    partydeck
-  ];
+  environment.systemPackages = [ pkgs.partydeck ];
+
+  programs.couchplay = {
+    enable = true;
+    gamingMode.enable = true;
+  };
 
   jovian = {
     hardware = {

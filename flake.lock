@@ -755,11 +755,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795957545,
-        "narHash": "sha256-wFjPMsaKZ4yUpEqMj0EEl6gQE0uYNlj+DJpSagfxBm8=",
+        "lastModified": 1795980022,
+        "narHash": "sha256-71z1xY3VEMwb2ISnSUsf2ZGA52HBTb04DtPj0yDApAw=",
         "owner": "oake",
         "repo": "nix-things",
-        "rev": "7573ede74d147164ec039255fa866b157cc29427",
+        "rev": "1a24226c473f2cde593457e5fa01add059e328e0",
         "type": "github"
       },
       "original": {
