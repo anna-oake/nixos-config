@@ -37,6 +37,7 @@
       usbutils
       pciutils
       inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
+      rustdesk
     ];
 
     # Helium is Chromium-based and reads Chromium's managed policies, so

@@ -48,5 +48,9 @@
     };
 
     taps = builtins.attrNames config.nix-homebrew.taps;
+
+    casks = [
+      "rustdesk"
+    ];
   };
 }
