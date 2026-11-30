@@ -5,7 +5,7 @@
   ...
 }:
 let
-  useChromium = true;
+  useChromium = false;
   app = pkgs.callPackage ./peripherals-app { };
   keyboard = pkgs.wvkbd.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
