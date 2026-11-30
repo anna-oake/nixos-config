@@ -70,10 +70,13 @@ in
     restartIfChanged = true;
   };
 
-  # Reuse the tty1 login session for the temporary browser compositor.
-  systemd.services.cage-tty1.serviceConfig.ExecStart = lib.mkIf useChromium (
-    lib.mkForce "${pkgs.sway}/bin/sway --config ${browserSession}"
-  );
+  systemd.services.cage-tty1.serviceConfig = {
+    # logind can briefly refuse the DRM device during boot.
+    Restart = "on-failure";
+    RestartSec = "5s";
+    # Reuse the tty1 login session for the temporary browser compositor.
+    ExecStart = lib.mkIf useChromium (lib.mkForce "${pkgs.sway}/bin/sway --config ${browserSession}");
+  };
 
   services.logind.settings.Login.HandlePowerKey = "ignore";
   services.udev.extraRules = ''
