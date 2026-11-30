@@ -6,7 +6,7 @@
 }:
 let
   useChromium = false;
-  app = pkgs.callPackage ./peripherals-app { };
+  app = pkgs.callPackage ./xun-dashboard { };
   keyboard = pkgs.wvkbd.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
       # show() performs a Wayland round trip. Defer it until dispatch returns
@@ -37,9 +37,10 @@ let
               }'
     '';
   });
-  startApp = pkgs.writeShellScript "start-xun-peripherals" ''
+  startApp = pkgs.writeShellScript "start-xun-dashboard" ''
     ${pkgs.wlr-randr}/bin/wlr-randr --output DSI-1 --transform 90
-    exec ${app}/bin/xun-peripherals
+    export QT_QPA_PLATFORM=wayland
+    exec ${app}/bin/xun-dashboard
   '';
   startBrowser = pkgs.writeShellScript "start-xun-chromium" ''
     exec ${pkgs.chromium}/bin/chromium --ozone-platform=wayland --enable-wayland-ime --no-first-run --enable-features=AcceleratedVideoDecoder,PreferV4L2VideoAcceleration,UseOutOfProcessVideoDecoding
