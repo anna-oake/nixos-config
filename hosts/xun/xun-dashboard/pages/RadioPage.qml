@@ -22,7 +22,7 @@ RowLayout {
                 }
             }
         }
-        ControlKey { text: PeripheralTests.readings.bleButton || "Start BLE scan"; onClicked: PeripheralTests.toggleScan() }
+        ControlKey { text: PeripheralTests.readings.bleButton || "Start BLE scan"; enabled: PeripheralTests.readings.hardwareAvailable; onClicked: PeripheralTests.toggleScan() }
     }
     Card {
         title: "System status"
@@ -39,6 +39,6 @@ RowLayout {
                 Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
             }
         }
-        ControlKey { text: "Refresh status"; onClicked: PeripheralTests.refresh() }
+        ControlKey { text: "Refresh status"; enabled: PeripheralTests.readings.hardwareAvailable; onClicked: PeripheralTests.refresh() }
     }
 }

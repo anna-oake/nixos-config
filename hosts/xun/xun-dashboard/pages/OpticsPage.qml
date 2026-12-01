@@ -27,8 +27,8 @@ RowLayout {
         }
         Readout { text: PeripheralTests.readings.camera || "Choose a camera to start the preview."; Layout.fillWidth: true }
         RowLayout {
-            ControlKey { text: "Front camera"; onClicked: PeripheralTests.startCamera(false) }
-            ControlKey { text: "Rear camera"; onClicked: PeripheralTests.startCamera(true) }
+            ControlKey { text: "Front camera"; enabled: PeripheralTests.readings.hardwareAvailable; onClicked: PeripheralTests.startCamera(false) }
+            ControlKey { text: "Rear camera"; enabled: PeripheralTests.readings.hardwareAvailable; onClicked: PeripheralTests.startCamera(true) }
             ControlKey { text: "Stop preview"; enabled: !!PeripheralTests.readings.stopCameraEnabled; onClicked: PeripheralTests.stopCamera() }
         }
     }
@@ -73,7 +73,7 @@ RowLayout {
             Layout.preferredHeight: 125
             Readout { text: PeripheralTests.readings.light || "Ready."; Layout.fillWidth: true; font.pixelSize: 19 }
             Readout { text: "Cover the front sensor. Readings update about every 10 s."; Layout.fillWidth: true; color: Theme.muted }
-            ControlKey { text: PeripheralTests.readings.lightButton || "Start light test"; onClicked: PeripheralTests.toggleLight() }
+            ControlKey { text: PeripheralTests.readings.lightButton || "Start light test"; enabled: PeripheralTests.readings.hardwareAvailable; onClicked: PeripheralTests.toggleLight() }
         }
     }
 }

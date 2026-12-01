@@ -11,11 +11,11 @@ Rectangle {
     border.color: Theme.line
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 12
+        anchors.margins: 10
+        spacing: 6
         RowLayout {
-            Rectangle { implicitWidth: 5; implicitHeight: 16; color: Theme.red }
-            Readout { text: card.title.toUpperCase(); font.letterSpacing: 1.5; font.pixelSize: 13 }
+            Rectangle { implicitWidth: 3; implicitHeight: 12; color: Theme.red }
+            Readout { text: card.title.toUpperCase(); font.letterSpacing: 1; font.pixelSize: 12 }
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
         }
         ColumnLayout {

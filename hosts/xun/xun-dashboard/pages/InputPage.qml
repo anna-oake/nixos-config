@@ -81,6 +81,7 @@ RowLayout {
                     ControlKey {
                         required property int modelData
                         implicitWidth: 67; text: modelData + "%"
+                        enabled: PeripheralTests.readings.hardwareAvailable
                         onClicked: PeripheralTests.setBrightness(Math.round(2047 * modelData / 100))
                     }
                 }

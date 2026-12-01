@@ -56,10 +56,12 @@ let
   '';
 in
 {
+  age.secrets."xun/scrypted-token".owner = "peripherals";
   environment.systemPackages = [ app ];
 
   users.users.peripherals = {
     isNormalUser = true;
+    linger = true;
     description = "Tablet hardware test session";
   };
 
@@ -70,7 +72,10 @@ in
     restartIfChanged = true;
   };
 
+  systemd.services."getty@tty1".enable = false;
+  environment.etc."xun-dashboard/settings.yaml".source = ./xun-dashboard/settings.yaml;
   systemd.services.cage-tty1.serviceConfig = {
+    LoadCredential = "SCRYPTED_TOKEN:${config.age.secrets."xun/scrypted-token".path}";
     # logind can briefly refuse the DRM device during boot.
     Restart = "on-failure";
     RestartSec = "5s";

@@ -81,7 +81,7 @@ ControlKey {
                         id: action
                         required property int index
                         required property string modelData
-                        enabled: !menu.pending
+                        enabled: !menu.pending && PeripheralTests.readings.hardwareAvailable
                         text: modelData
                         padding: 0
                         opacity: enabled ? 1 : 0.55
