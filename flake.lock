@@ -838,11 +838,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796079054,
-        "narHash": "sha256-eqFGZn3hxYeCdEu1UEKe/qp4sn0jhAySnuFSfF6hA2o=",
+        "lastModified": 1796133427,
+        "narHash": "sha256-3OojUcf9vZ3GcuA7biP8v2DzpLYiywPv5yM9RkjnjsU=",
         "owner": "anna-oake",
         "repo": "nixun",
-        "rev": "c7549dd4ee43cc06086358a33d5063d89ebc7005",
+        "rev": "8ba491edc1ec719a5d1ff2fad0df29f54345d58a",
         "type": "github"
       },
       "original": {
