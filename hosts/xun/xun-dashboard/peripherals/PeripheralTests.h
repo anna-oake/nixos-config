@@ -33,6 +33,7 @@ public:
     Q_INVOKABLE void setVolume(int volume);
     Q_INVOKABLE void testAudio(int route, int action);
     Q_INVOKABLE void setBrightness(int level);
+    Q_INVOKABLE void requestPower(bool reboot);
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void toggleLight();
     Q_INVOKABLE void toggleCover();
@@ -48,6 +49,7 @@ public:
     bool eventFilter(QObject *, QEvent *event) override;
 signals:
     void samplesChanged();
+    void powerRequestFinished(const QString &error);
 
 private:
     friend void report_frame(const unsigned char *, int, int, int);

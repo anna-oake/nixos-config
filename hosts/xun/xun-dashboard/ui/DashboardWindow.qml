@@ -34,6 +34,7 @@ Window {
                 }
                 Item { Layout.fillWidth: true }
                 Readout { text: window.statusText; color: Theme.muted }
+                PowerMenu { dialogScale: window.unit }
             }
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
             StackLayout {

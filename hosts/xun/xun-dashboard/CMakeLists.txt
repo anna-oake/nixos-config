@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 project(xun-dashboard LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
-find_package(Qt6 6.11 REQUIRED COMPONENTS Quick)
+find_package(Qt6 6.11 REQUIRED COMPONENTS Quick DBus)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(DEVICE REQUIRED IMPORTED_TARGET libssc libpulse-mainloop-glib gio-unix-2.0 gstreamer-app-1.0 gstreamer-video-1.0)
 qt_standard_project_setup(REQUIRES 6.5)
@@ -23,6 +23,7 @@ set(views
     ui/Theme.qml
     ui/Card.qml
     ui/Readout.qml
+    ui/PowerMenu.qml
     ui/ControlKey.qml
     ui/Field.qml
     pages/InputPage.qml
@@ -44,6 +45,6 @@ qt_add_qml_module(xun-dashboard URI Xun VERSION 1.0
             peripherals/MotionTrace.cpp peripherals/MotionTrace.h
     QML_FILES ${views}
 )
-target_link_libraries(xun-dashboard PRIVATE Qt6::Quick PkgConfig::DEVICE)
+target_link_libraries(xun-dashboard PRIVATE Qt6::Quick Qt6::DBus PkgConfig::DEVICE)
 target_compile_definitions(xun-dashboard PRIVATE PIPEWIRE_BIN="${PIPEWIRE_BIN}" DASHBOARD_DATA_DIR="${CMAKE_INSTALL_PREFIX}/share/xun-dashboard")
 install(TARGETS xun-dashboard DESTINATION bin)

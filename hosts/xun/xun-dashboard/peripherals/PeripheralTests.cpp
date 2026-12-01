@@ -2,6 +2,10 @@
 #include "PeripheralTests.h"
 #include <glib.h>
 
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QGuiApplication>
 #include <QInputDevice>
 #include <QKeyEvent>
@@ -134,6 +138,19 @@ void PeripheralTests::setBrightness(int level)
 {
     enqueue([=] { set_brightness(level); });
 }
+void PeripheralTests::requestPower(bool reboot)
+{
+    auto message = QDBusMessage::createMethodCall("org.freedesktop.login1", "/org/freedesktop/login1",
+                                                  "org.freedesktop.login1.Manager", reboot ? "Reboot" : "PowerOff");
+    message << false; // The kiosk session has no interactive authentication agent.
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        QDBusPendingReply<> reply = *watcher;
+        emit powerRequestFinished(reply.isError() ? reply.error().message() : QString());
+        watcher->deleteLater();
+    });
+}
+
 void PeripheralTests::refresh()
 {
     enqueue([=] { update_status(); });

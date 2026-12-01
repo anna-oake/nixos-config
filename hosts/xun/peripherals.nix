@@ -78,7 +78,16 @@ in
     ExecStart = lib.mkIf useChromium (lib.mkForce "${pkgs.sway}/bin/sway --config ${browserSession}");
   };
 
-  services.logind.settings.Login.HandlePowerKey = "ignore";
+  services.logind.settings.Login.HandlePowerKey = "suspend";
+  # The kiosk has no authentication agent when another user is logged in over SSH.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (subject.user === "peripherals" && subject.local && subject.active &&
+          ["org.freedesktop.login1.power-off-multiple-sessions",
+           "org.freedesktop.login1.reboot-multiple-sessions"].includes(action.id))
+        return polkit.Result.YES;
+    });
+  '';
   services.udev.extraRules = ''
     SUBSYSTEM=="input", KERNEL=="event*", KERNELS=="spi0.0", ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 1 0 -1 0 1"
   '';
