@@ -831,6 +831,26 @@
         "type": "github"
       }
     },
+    "nixun": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796156527,
+        "narHash": "sha256-JFCQ2nccUE8ofrWZ0/apyvRirZh0Axr8rB/XdhH7suk=",
+        "owner": "anna-oake",
+        "repo": "nixun",
+        "rev": "d01937363945d7321b3a77e61f72059ad1db6104",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anna-oake",
+        "repo": "nixun",
+        "type": "github"
+      }
+    },
     "nur": {
       "inputs": {
         "flake-parts": [
@@ -943,6 +963,7 @@
         "nix-things": "nix-things",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_3",
+        "nixun": "nixun",
         "plasma-manager": "plasma-manager",
         "steam-rom-manager": "steam-rom-manager",
         "stylix": "stylix"
