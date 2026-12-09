@@ -1,15 +1,12 @@
 {
-  lib,
   pkgs,
   ...
 }:
 {
-  services.t3-server = {
+  programs.t3code.server = {
     enable = true;
     user = "slopster";
     group = "slopster";
-    lan = true;
-    browserExecutable = lib.getExe pkgs.chromium;
   };
 
   services.t3-flake-fixer = {

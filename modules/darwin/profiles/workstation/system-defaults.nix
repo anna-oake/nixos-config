@@ -21,12 +21,10 @@
           "/System/Applications/Mail.app"
           "/Applications/Nix Apps/Spotify.app"
           "/Applications/Telegram.app"
-          "/Applications/Nix Apps/Element.app"
           "/Applications/Slack.app"
           "/Applications/Ghostty.app"
           "${pkgs.zed-editor}/Applications/Zed.app"
-          "/Applications/ChatGPT.app"
-          "/Applications/Modrinth App.app"
+          "/Applications/Nix Apps/T3 Code (Beta).app"
         ];
       };
     };

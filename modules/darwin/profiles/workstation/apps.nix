@@ -11,6 +11,8 @@
 
     services.netbird.enable = true;
 
+    programs.t3code.enable = true;
+
     homebrew.masApps = {
       "Xcode" = 497799835;
       "TestFlight" = 899247664;
@@ -61,7 +63,6 @@
       "slack"
       "obs"
       "rustdesk"
-      "t3-code"
       "claude"
       "steam"
     ];
