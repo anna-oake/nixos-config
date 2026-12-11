@@ -25,21 +25,11 @@
     };
   };
 
+  system.activationScripts.launchd.text = lib.mkBefore config.system.activationScripts.speech-server-dirs.text;
+
   launchd.daemons.speech-server.serviceConfig.ProgramArguments = lib.mkForce [
     "/bin/sh"
     "-c"
     "/bin/wait4path /nix/store && exec ${lib.getExe config.services.speech-server.package} serve"
   ];
-
-  # KeepAlive cannot recover a process that stays alive but stops serving HA.
-  launchd.daemons.speech-server-health.serviceConfig = {
-    ProgramArguments = [
-      (lib.getExe pkgs.python3)
-      "${./speech-health.py}"
-    ];
-    StartInterval = 60;
-    RunAtLoad = true;
-    StandardOutPath = "/var/log/speech-server/health.log";
-    StandardErrorPath = "/var/log/speech-server/health.log";
-  };
 }
