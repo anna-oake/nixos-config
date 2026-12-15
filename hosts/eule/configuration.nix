@@ -5,6 +5,9 @@
   config,
   ...
 }:
+let
+  graphicsPkgs = inputs.nixpkgs-eule-graphics.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -21,9 +24,12 @@
     personal.enable = false;
   };
 
-  # hdmi 2.1!!!!
-
-  boot.kernelPackages = pkgs.linuxPackages_testing;
+  # Test GPU hangs with generation 122's kernel and Mesa. 7.4-rc5 includes HDMI 2.1 and VRR.
+  boot.kernelPackages = pkgs.linuxPackagesFor graphicsPkgs.linux_testing;
+  hardware.graphics = {
+    package = graphicsPkgs.mesa;
+    package32 = graphicsPkgs.pkgsi686Linux.mesa;
+  };
 
   time.timeZone = "Europe/Amsterdam";
 
