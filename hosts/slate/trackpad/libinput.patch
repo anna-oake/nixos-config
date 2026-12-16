@@ -1,12 +1,31 @@
 --- a/src/filter-touchpad.c
 +++ b/src/filter-touchpad.c
-@@ -35,0 +36,2 @@
+@@ -32,8 +32,10 @@
+ 
+ #include "filter-private.h"
+ #include "filter.h"
+ #include "libinput-util.h"
 +#include "evdev-mt-touchpad.h"
 +#include "slate-macos-pointer.h"
-@@ -58,0 +61 @@
+ 
+ /* Once normalized, touchpads see the same acceleration as mice. that is
+  * technically correct but subjectively wrong, we expect a touchpad to be a
+  * lot slower than a mouse. Apply a magic factor to slow down all movements
+@@ -55,8 +57,9 @@
+ 
+ 	int dpi;
+ 
+ 	double speed_factor; /* factor based on speed setting */
 +	usec_t macos_last_motion;
-@@ -99,0 +103,19 @@
-+
+ };
+ 
+ /**
+  * Calculate the acceleration factor for the given delta with the timestamp.
+@@ -97,8 +100,27 @@
+ 			    usec_t time)
+ {
+ 	struct touchpad_accelerator *accel = (struct touchpad_accelerator *)filter;
+ 
 +	struct tp_dispatch *tp = data;
 +	if (tp && libevdev_get_id_vendor(tp->device->evdev) == 0x045e &&
 +	    libevdev_get_id_product(tp->device->evdev) == 0x09af &&
@@ -25,58 +44,175 @@
 +			.y = unaccelerated->y * factor,
 +		};
 +	}
-@@ -190,0 +213 @@
++
+ 	/* Accelerate for device units, normalize afterwards */
+ 	double accel_factor =
+ 		calculate_acceleration_factor(accel, unaccelerated, data, time);
+ 	const struct device_float_coords accelerated = {
+@@ -187,8 +209,9 @@
+ touchpad_accelerator_restart(struct motion_filter *filter, void *data, usec_t time)
+ {
+ 	struct touchpad_accelerator *accel = (struct touchpad_accelerator *)filter;
+ 
 +	accel->macos_last_motion = usec_from_uint64_t(0);
+ 	trackers_reset(&accel->trackers, time);
+ }
+ 
+ static void
 --- a/src/evdev-mt-touchpad-gestures.c
 +++ b/src/evdev-mt-touchpad-gestures.c
-@@ -30,0 +31,2 @@
+@@ -27,8 +27,10 @@
+ #include <stdbool.h>
+ 
+ #include "evdev-mt-touchpad.h"
+ 
 +#include "slate-macos-scroll.c"
 +
-@@ -157,0 +160 @@
+ enum gesture_cancelled {
+ 	END_GESTURE = 0,
+ 	CANCEL_GESTURE = 1,
+ };
+@@ -154,8 +156,9 @@
+ 
+ static void
+ tp_gesture_init_scroll(struct tp_dispatch *tp)
+ {
 +    memset(&tp->mac_scroll.model, 0, sizeof(tp->mac_scroll.model));
-@@ -851,0 +855,5 @@
+ 	struct phys_coords zero = { 0.0, 0.0 };
+ 	tp->scroll.active.h = false;
+ 	tp->scroll.active.v = false;
+ 	tp->scroll.duration.h = usec_from_uint64_t(0);
+@@ -849,8 +852,13 @@
+ tp_gesture_handle_event_on_state_scroll(struct tp_dispatch *tp,
+ 					enum gesture_event event,
+ 					usec_t time)
+ {
 +    if (event == GESTURE_EVENT_END && tp_mac_scroll_launch(tp, time)) {
 +        libinput_timer_cancel(&tp->gesture.hold_timer);
 +        tp->gesture.state = GESTURE_STATE_NONE;
 +        return;
 +    }
-@@ -1728 +1736 @@
+ 	switch (event) {
+ 	case GESTURE_EVENT_RESET:
+ 	case GESTURE_EVENT_END:
+ 	case GESTURE_EVENT_CANCEL:
+@@ -1725,18 +1733,16 @@
+ 
+ 	raw = tp_get_average_touches_delta(tp);
+ 
+ 	/* scroll is not accelerated by default */
 -	delta = tp_filter_scroll(tp, &raw, time);
 +	delta = tp_mac_scroll_filter(tp, &raw, time);
-@@ -1734,4 +1742,2 @@
+ 
+ 	if (normalized_is_zero(delta))
+ 		return;
+ 
+ 	tp_gesture_apply_scroll_constraints(tp, &raw, &delta, time);
 -	evdev_post_scroll(tp->device,
 -			  time,
 -			  LIBINPUT_POINTER_AXIS_SOURCE_FINGER,
 -			  &delta);
 +	tp_mac_scroll_emit(tp, &delta, time);
 +    tp_mac_scroll_post(tp, &delta, time);
-@@ -2086 +2092,2 @@
+ }
+ 
+ static void
+ tp_gesture_handle_state_swipe_start(struct tp_dispatch *tp, usec_t time)
+@@ -2083,9 +2089,10 @@
+ {
+ 	if (tp->scroll.method != LIBINPUT_CONFIG_SCROLL_2FG)
+ 		return;
+ 
 -	evdev_stop_scroll(tp->device, time, LIBINPUT_POINTER_AXIS_SOURCE_FINGER);
 +	tp_mac_scroll_cancel(tp, time);
 +	evdev_stop_scroll(tp->device, time, tp_mac_scroll_source(tp));
-@@ -2349,0 +2357,3 @@
+ }
+ 
+ static void
+ tp_gesture_end(struct tp_dispatch *tp, usec_t time, enum gesture_cancelled cancelled)
+@@ -2374,8 +2381,11 @@
+ 
+ static enum libinput_config_3fg_drag_state
+ tp_3fg_drag_default(struct tp_dispatch *tp)
+ {
 +	if (libevdev_get_id_vendor(tp->device->evdev) == 0x045e &&
 +	    libevdev_get_id_product(tp->device->evdev) == 0x09af)
 +		return LIBINPUT_CONFIG_3FG_DRAG_ENABLED_3FG;
-@@ -2382,0 +2393 @@
+ 	return LIBINPUT_CONFIG_3FG_DRAG_DISABLED;
+ }
+ 
+ static enum libinput_config_3fg_drag_state
+@@ -2407,8 +2417,9 @@
+ 
+ void
+ tp_init_gesture(struct tp_dispatch *tp)
+ {
 +    tp_mac_scroll_init(tp);
-@@ -2458,0 +2470 @@
+ 	char timer_name[64];
+ 
+ 	tp->gesture.config.set_hold_enabled = tp_gesture_set_hold_enabled;
+ 	tp->gesture.config.get_hold_enabled = tp_gesture_is_hold_enabled;
+@@ -2483,8 +2494,9 @@
+ 
+ void
+ tp_remove_gesture(struct tp_dispatch *tp)
+ {
 +    libinput_timer_cancel(&tp->mac_scroll.timer);
+ 	libinput_timer_cancel(&tp->gesture.finger_count_switch_timer);
+ 	libinput_timer_cancel(&tp->gesture.hold_timer);
+ 	libinput_timer_cancel(&tp->gesture.drag_3fg_timer);
+ 	libinput_timer_cancel(&tp->gesture.drag_3fg_or_swipe_timer);
 --- a/src/evdev-mt-touchpad.c
 +++ b/src/evdev-mt-touchpad.c
-@@ -1775,0 +1776,3 @@
+@@ -1790,8 +1790,11 @@
+ 
+ static void
+ tp_post_events(struct tp_dispatch *tp, usec_t time)
+ {
 +    if (tp->mac_scroll.model.active && (tp->nfingers_down || tp->buttons.state ||
 +        tp->dwt.keyboard_active || tp->palm.trackpoint_active))
 +        tp_mac_scroll_cancel(tp, time);
-@@ -1970,0 +1974 @@
+ 	bool ignore_motion = false;
+ 
+ 	/* Only post (top) button events while suspended */
+ 	if (tp->device->is_suspended) {
+@@ -1993,8 +1996,9 @@
+ tp_interface_destroy(struct evdev_dispatch *dispatch)
+ {
+ 	struct tp_dispatch *tp = tp_dispatch(dispatch);
+ 
 +	libinput_timer_destroy(&tp->mac_scroll.timer);
-@@ -1992,0 +1997 @@
+ 	libinput_timer_destroy(&tp->arbitration.arbitration_timer);
+ 	libinput_timer_destroy(&tp->palm.trackpoint_timer);
+ 	libinput_timer_destroy(&tp->dwt.keyboard_timer);
+ 	libinput_timer_destroy(&tp->tap.timer);
+@@ -2015,8 +2019,9 @@
+ static void
+ tp_clear_state(struct tp_dispatch *tp)
+ {
+ 	usec_t now = libinput_now(tp_libinput_context(tp));
 +    tp_mac_scroll_cancel(tp, now);
+ 	struct tp_touch *t;
+ 
+ 	/* Unroll the touchpad state.
+ 	 * Release buttons first. If tp is a clickpad, the button event
 --- a/src/evdev-mt-touchpad.h
 +++ b/src/evdev-mt-touchpad.h
-@@ -30,0 +31 @@
+@@ -27,8 +27,9 @@
+ #include <stdbool.h>
+ 
+ #include "evdev.h"
+ #include "timer.h"
 +#include "slate-macos-scroll.h"
-@@ -433,0 +435,7 @@
+ 
+ #define TOUCHPAD_HISTORY_LENGTH 4
+ #define TOUCHPAD_MIN_SAMPLES 4
+ 
+@@ -455,8 +456,15 @@
+ 							*/
+ 		} circular;
+ 	} scroll;
+ 
 +	struct {
 +        bool enabled;
 +        bool consume_tap;
@@ -84,17 +220,30 @@
 +        struct slate_scroll model;
 +    } mac_scroll;
 +
-@@ -786,0 +795,2 @@
+ 	enum touchpad_event queued;
+ 
+ 	struct {
+ 		struct libinput_device_config_tap config;
+@@ -840,5 +848,7 @@
+ 
+ void
+ tp_3fg_drag_apply_config(struct evdev_device *device);
+ 
 +void tp_mac_scroll_cancel(struct tp_dispatch *tp, usec_t time);
 +
+ #endif
 --- a/src/evdev-mt-touchpad-tap.c
 +++ b/src/evdev-mt-touchpad-tap.c
-@@ -1215 +1215,3 @@
+@@ -1221,10 +1221,20 @@
+ {
+ 	struct tp_touch *t;
+ 	int filter_motion = 0;
+ 
 -	if (!tp_tap_enabled(tp))
 +	if (!tp_tap_enabled(tp)) {
 +		if (tp->nfingers_down == 0)
 +			tp->mac_scroll.consume_tap = false;
-@@ -1216,0 +1219,8 @@
+ 		return 0;
 +	}
 +
 +	/* Still process contacts/releases to keep tap finger counts balanced,
@@ -103,42 +252,87 @@
 +		tp->tap.state = TAP_STATE_DEAD;
 +		tp_tap_clear_timer(tp);
 +	}
-@@ -1324,0 +1335,3 @@
+ 
+ 	/* Handle queued button pressed events from clickpads. For touchpads
+ 	 * with separate physical buttons, ignore button pressed events so they
+ 	 * don't interfere with tapping. */
+@@ -1331,8 +1341,11 @@
+ 	assert(tp->tap.nfingers_down <= tp->nfingers_down);
+ 	if (tp->nfingers_down == 0)
+ 		assert(tp->tap.nfingers_down == 0);
+ 
 +	if (tp->nfingers_down == 0)
 +		tp->mac_scroll.consume_tap = false;
 +
+ 	return filter_motion;
+ }
+ 
+ static inline void
 --- a/src/evdev.c
 +++ b/src/evdev.c
-@@ -2731 +2731 @@
+@@ -2773,12 +2773,13 @@
+ 	device->scroll.direction |= bit(axis);
+ }
+ 
+ void
 -evdev_post_scroll(struct evdev_device *device,
 +evdev_post_scroll_scaled(struct evdev_device *device,
-@@ -2734 +2734,2 @@
+ 		  usec_t time,
+ 		  enum libinput_pointer_axis_source source,
 -		  const struct normalized_coords *delta)
 +		  const struct normalized_coords *delta,
 +			 double output_scale)
-@@ -2787,0 +2789,5 @@
+ {
+ 	const struct normalized_coords *trigger;
+ 	struct normalized_coords event;
+ 
+@@ -2830,8 +2831,13 @@
+ 			axes &= ~bit(LIBINPUT_POINTER_AXIS_SCROLL_VERTICAL);
+ 		if (event.x == 0.0)
+ 			axes &= ~bit(LIBINPUT_POINTER_AXIS_SCROLL_HORIZONTAL);
+ 
 +		/* Scale only the delivered values. Keep activation thresholds and
 +		 * direction locking in the original input units. */
 +		event.x *= output_scale;
 +		event.y *= output_scale;
 +
-@@ -2801,0 +2808,9 @@
-+}
-+
-+void
+ 		switch (source) {
+ 		case LIBINPUT_POINTER_AXIS_SOURCE_FINGER:
+ 			evdev_notify_axis_finger(device, time, axes, &event);
+ 			break;
+@@ -2847,8 +2853,17 @@
+ 	}
+ }
+ 
+ void
 +evdev_post_scroll(struct evdev_device *device,
 +                  usec_t time,
 +                  enum libinput_pointer_axis_source source,
 +                  const struct normalized_coords *delta)
 +{
 +    evdev_post_scroll_scaled(device, time, source, delta, 1.0);
---- a/src/evdev.h
-+++ b/src/evdev.h
-@@ -601,0 +602,7 @@
++}
 +
 +void
+ evdev_stop_scroll(struct evdev_device *device,
+ 		  usec_t time,
+ 		  enum libinput_pointer_axis_source source)
+ {
+--- a/src/evdev.h
++++ b/src/evdev.h
+@@ -600,8 +600,15 @@
+ 			    uint32_t axes,
+ 			    const struct normalized_coords *delta_in);
+ 
+ void
 +evdev_post_scroll_scaled(struct evdev_device *device,
 +                         usec_t time,
 +                         enum libinput_pointer_axis_source source,
 +                         const struct normalized_coords *delta,
 +                         double output_scale);
++
++void
+ evdev_post_scroll(struct evdev_device *device,
+ 		  usec_t time,
+ 		  enum libinput_pointer_axis_source source,
+ 		  const struct normalized_coords *delta);
