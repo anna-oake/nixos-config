@@ -38,6 +38,7 @@
   };
 
   jovian = {
+    steamos.enableHdmiCecIntegration = false;
     hardware = {
       has.amd.gpu = true;
       amd.gpu.enableBacklightControl = false;
