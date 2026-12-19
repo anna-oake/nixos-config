@@ -30,29 +30,6 @@
     "kvm-amd"
   ];
 
-  # linuxPackages_testing ships CEC core but omits the Pulse-Eight driver.
-  boot.extraModulePackages =
-    let
-      inherit (config.boot.kernelPackages) kernel kernelModuleMakeFlags;
-    in
-    [
-      (pkgs.stdenv.mkDerivation {
-        pname = "pulse8-cec";
-        version = kernel.version;
-        src = "${kernel.src}/drivers/media/cec/usb/pulse8";
-        nativeBuildInputs = kernel.moduleBuildDependencies;
-        makeFlags = kernelModuleMakeFlags ++ [
-          "-C"
-          "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
-          "M=$(PWD)"
-          "CONFIG_USB_PULSE8_CEC=m"
-          "INSTALL_MOD_PATH=${placeholder "out"}"
-        ];
-        buildFlags = [ "modules" ];
-        installTargets = [ "modules_install" ];
-      })
-    ];
-
   hardware.firmware = [
     pkgs.rtl8761bu-firmware
   ];
