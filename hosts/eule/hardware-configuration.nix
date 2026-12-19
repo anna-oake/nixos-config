@@ -30,11 +30,38 @@
     "kvm-amd"
   ];
 
+  # linuxPackages_testing ships CEC core but omits the Pulse-Eight driver.
+  boot.extraModulePackages =
+    let
+      inherit (config.boot.kernelPackages) kernel kernelModuleMakeFlags;
+    in
+    [
+      (pkgs.stdenv.mkDerivation {
+        pname = "pulse8-cec";
+        version = kernel.version;
+        src = "${kernel.src}/drivers/media/cec/usb/pulse8";
+        nativeBuildInputs = kernel.moduleBuildDependencies;
+        makeFlags = kernelModuleMakeFlags ++ [
+          "-C"
+          "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+          "M=$(PWD)"
+          "CONFIG_USB_PULSE8_CEC=m"
+          "INSTALL_MOD_PATH=${placeholder "out"}"
+        ];
+        buildFlags = [ "modules" ];
+        installTargets = [ "modules_install" ];
+      })
+    ];
+
   hardware.firmware = [
     pkgs.rtl8761bu-firmware
   ];
 
   services.udev.extraRules = ''
+    # Allow the TV to wake eule via the USB CEC adapter.
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="2548", ATTR{idProduct}=="1001", \
+      ATTR{power/wakeup}="enabled"
+
     # Allow this Realtek BT dongle to wake the system
     ACTION=="add|change", SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="a729", \
       ATTR{power/wakeup}="enabled"
