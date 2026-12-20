@@ -68,6 +68,7 @@
   };
 
   services.desktopManager.plasma6.enable = true;
+  services.eule-cec.enable = true;
 
   security.rtkit.enable = true;
   services.pipewire-denon = {
