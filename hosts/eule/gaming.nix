@@ -32,6 +32,16 @@
 
   environment.systemPackages = [ pkgs.partydeck ];
 
+  # Steam can count time asleep as idle before it processes the resume event.
+  systemd.services.steam-resume-inhibitor = {
+    description = "Prevent immediate resuspend while Steam resumes";
+    wantedBy = [ "suspend.target" ];
+    after = [ "systemd-suspend.service" ];
+    serviceConfig.ExecStart =
+      "${config.systemd.package}/bin/systemd-inhibit --what=sleep --mode=block "
+      + "'--why=Waiting for Steam to process resume' ${pkgs.coreutils}/bin/sleep 5";
+  };
+
   programs.couchplay = {
     enable = true;
     gamingMode.enable = true;
