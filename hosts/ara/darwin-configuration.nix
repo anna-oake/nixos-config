@@ -16,6 +16,18 @@
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 
+  nixpkgs.overlays = [
+    (_: prev: {
+      # TODO: remove once resolved https://github.com/NixOS/nixpkgs/issues/607201
+      gfxstream = prev.gfxstream.overrideAttrs (old: {
+        postPatch = old.postPatch + ''
+          substituteInPlace host/gl/glestranslator/EGL/MacNative.m \
+            --replace-fail 'IOSurfaceRef* surface = (IOSurfaceRef*)iosurface;' 'IOSurfaceRef surface = (IOSurfaceRef)iosurface;'
+        '';
+      });
+    })
+  ];
+
   nix.linux-builder = {
     enable = true;
 
