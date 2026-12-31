@@ -45,6 +45,22 @@
   programs.couchplay = {
     enable = true;
     gamingMode.enable = true;
+
+    # Steam's overlay needs libGL before the launcher can even start.
+    # Use a static shell to drop the preload before running the real script.
+    package = pkgs.symlinkJoin {
+      name = "couchplay";
+      paths = [ pkgs.couchplay ];
+      postBuild = ''
+        rm "$out/bin/couchplay-gamemode"
+        cat > "$out/bin/couchplay-gamemode" <<'EOF'
+        #!${pkgs.pkgsStatic.bash}/bin/bash
+        unset LD_PRELOAD
+        exec ${pkgs.couchplay}/bin/couchplay-gamemode "$@"
+        EOF
+        chmod +x "$out/bin/couchplay-gamemode"
+      '';
+    };
   };
 
   jovian = {
