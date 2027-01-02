@@ -5,11 +5,7 @@
   ...
 }:
 let
-  niri = pkgs.niri-stable.overrideAttrs (old: {
-    # Continuous scrolling owns its momentum in libinput. Forward its stop
-    # events as well as finger stops so clients can end the scroll sequence.
-    patches = (old.patches or [ ]) ++ [ ./trackpad/niri.patch ];
-  });
+  niri = pkgs.niri-stable;
   macosLibinput = pkgs.libinput.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./trackpad/libinput.patch ];
     postPatch = (old.postPatch or "") + ''
