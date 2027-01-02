@@ -13,6 +13,12 @@
 
   profiles.server.enable = true;
 
+  remoteBuilders.machines.gratis = {
+    enable = true;
+    sshUser = "buildbot";
+    sshKey = "/etc/ssh/ssh_host_ed25519_key";
+  };
+
   users.groups.slopster = { };
   users.users.slopster = {
     isSystemUser = true;
