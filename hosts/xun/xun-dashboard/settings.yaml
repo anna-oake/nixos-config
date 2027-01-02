@@ -1,0 +1,12 @@
+integrations:
+  scrypted:
+    host: https://scrypted.lan.al
+    username: xun
+    token: ${SCRYPTED_TOKEN}
+
+# Rows run top to bottom. Cards in each row share its width from left to right.
+layout:
+  - - type: camera-strip
+      settings:
+        cameraIds: ["163", "181", "145"]
+        previewHeight: 160
