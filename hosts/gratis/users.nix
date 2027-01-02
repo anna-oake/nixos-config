@@ -26,6 +26,7 @@
       isNormalUser = true;
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOsNNUQcW3ZoU82ugdgDjGh7UxnlDwzPVNCg2B2aOuQF"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF74QXVNY9R5HZstNvPI4ubzKzXwSQKMGFvewghNkjgA root@lxc-slopster"
       ];
     };
   };
